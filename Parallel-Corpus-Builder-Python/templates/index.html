@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parallel Corpus Builder for English-Dzongkha Machine Translation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <header class="hero">
+            <p class="eyebrow">English-Dzongkha Corpus Tool</p>
+            <h1>Parallel Corpus Builder for English–Dzongkha Machine Translation</h1>
+            <p>
+                Add aligned English and Dzongkha sentences, search the saved corpus,
+                and export the dataset as a CSV file.
+            </p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="messages" aria-label="Page messages">
+                    {% for category, message in messages %}
+                        <div class="message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        <section class="panel">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Add Pair</p>
+                    <h2>Add Sentence Pair</h2>
+                </div>
+                <a class="download-link" href="{{ url_for('download_corpus') }}">Export corpus.csv</a>
+            </div>
+
+            <form class="pair-form" action="{{ url_for('add_pair') }}" method="POST">
+                <label>
+                    Translation Direction
+                    <select name="direction">
+                        {% for direction in directions %}
+                            <option value="{{ direction }}">{{ direction }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <div class="text-grid">
+                    <label>
+                        English Sentence
+                        <textarea name="english_sentence" rows="5" placeholder="Type the English sentence here"></textarea>
+                    </label>
+
+                    <label>
+                        Dzongkha Sentence
+                        <textarea name="dzongkha_sentence" rows="5" placeholder="Type the Dzongkha sentence here"></textarea>
+                    </label>
+                </div>
+
+                <button class="primary-button" type="submit">Add Sentence Pair</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Saved Corpus</p>
+                    <h2>Saved Sentence Pairs</h2>
+                </div>
+                <span class="count-pill">{{ visible_pairs }} shown / {{ total_pairs }} total</span>
+            </div>
+
+            <form class="search-form" action="{{ url_for('index') }}" method="GET">
+                <label>
+                    Search Sentence Pairs
+                    <input
+                        type="search"
+                        name="search"
+                        value="{{ search_text }}"
+                        placeholder="Search English or Dzongkha text"
+                    >
+                </label>
+
+                <label>
+                    Filter Direction
+                    <select name="direction">
+                        <option value="">All directions</option>
+                        {% for direction in directions %}
+                            <option value="{{ direction }}" {% if direction_filter == direction %}selected{% endif %}>
+                                {{ direction }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <button class="secondary-button" type="submit">Search</button>
+                <a class="clear-link" href="{{ url_for('index') }}">Clear</a>
+            </form>
+
+            {% if pairs %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Direction</th>
+                                <th>English Sentence</th>
+                                <th>Dzongkha Sentence</th>
+                                <th>Created At</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pair in pairs %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ pair.direction }}</td>
+                                    <td>{{ pair.english_sentence }}</td>
+                                    <td>{{ pair.dzongkha_sentence }}</td>
+                                    <td>{{ pair.created_at }}</td>
+                                    <td>
+                                        <form action="{{ url_for('delete_pair', pair_id=pair.id) }}" method="POST">
+                                            <button class="delete-button" type="submit">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-state">No sentence pairs found.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
